@@ -27,7 +27,10 @@ export async function subscribeToPush(): Promise<boolean> {
 
     // Request permission
     const permission = await Notification.requestPermission();
-    if (permission !== 'granted') return false;
+    if (permission !== 'granted') {
+      console.warn('Push permission denied:', permission);
+      return false;
+    }
 
     // Subscribe
     const subscription = await registration.pushManager.subscribe({
@@ -36,16 +39,22 @@ export async function subscribeToPush(): Promise<boolean> {
     });
 
     // Send subscription to server
-    await fetch('/api/subscribe', {
+    const resp = await fetch('/api/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(subscription.toJSON()),
     });
+    const result = await resp.json();
+
+    if (!result.saved) {
+      console.error('Subscription not saved on server:', result);
+    }
 
     localStorage.setItem('pushEnabled', 'true');
     return true;
   } catch (err) {
     console.error('Push subscription failed:', err);
+    alert('Bildirim kaydı başarısız: ' + (err instanceof Error ? err.message : String(err)));
     return false;
   }
 }
