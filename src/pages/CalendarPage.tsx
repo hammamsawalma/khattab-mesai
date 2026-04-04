@@ -8,7 +8,6 @@ import {
   getDay,
   format,
   isToday,
-  isSameMonth,
 } from 'date-fns';
 import { ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
 import { tr } from '../i18n/tr';

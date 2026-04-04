@@ -81,9 +81,9 @@ export function HolidaySettings() {
       setTimeout(() => { setBackupActionStatus('idle'); setImportResult(''); }, 4000);
       reload();
     } catch {
-      setBackupStatus('error');
+      setBackupActionStatus('error');
       setImportResult('Dosya okunamadı');
-      setTimeout(() => { setBackupStatus('idle'); setImportResult(''); }, 3000);
+      setTimeout(() => { setBackupActionStatus('idle'); setImportResult(''); }, 3000);
     }
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
