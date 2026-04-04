@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Navigation } from './components/Navigation';
+import { BackupReminder } from './components/BackupReminder';
 import { DailyEntry } from './pages/DailyEntry';
 import { CalendarPage } from './pages/CalendarPage';
 import { MonthlyReport } from './pages/MonthlyReport';
@@ -9,6 +10,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="max-w-lg mx-auto min-h-svh bg-bg pt-2">
+        <BackupReminder />
         <Routes>
           <Route path="/" element={<DailyEntry />} />
           <Route path="/calendar" element={<CalendarPage />} />

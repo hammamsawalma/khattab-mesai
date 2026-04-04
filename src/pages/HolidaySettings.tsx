@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft,
@@ -8,15 +8,28 @@ import {
   Calendar,
   ToggleLeft,
   ToggleRight,
-  Download,
+  Share2,
   Upload,
   Shield,
   Check,
   AlertTriangle,
+  Clock,
+  RotateCcw,
+  Database,
 } from 'lucide-react';
 import { tr } from '../i18n/tr';
 import { useHolidays } from '../hooks/useHolidays';
-import { exportBackup, importBackup } from '../utils/backup';
+import {
+  shareBackup,
+  importBackup,
+  getBackupStatus,
+  getLocalBackups,
+  restoreFromLocalBackup,
+  getReminderInterval,
+  setReminderInterval,
+  type BackupStatus,
+} from '../utils/backup';
+import type { LocalBackup } from '../db/database';
 
 export function HolidaySettings() {
   const today = new Date();
@@ -24,18 +37,37 @@ export function HolidaySettings() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [newName, setNewName] = useState('');
-  const [backupStatus, setBackupStatus] = useState<'idle' | 'exported' | 'imported' | 'error'>('idle');
+  const [backupActionStatus, setBackupActionStatus] = useState<'idle' | 'shared' | 'imported' | 'error'>('idle');
   const [importResult, setImportResult] = useState('');
+  const [backupStatus, setBackupStatusState] = useState<BackupStatus | null>(null);
+  const [localBackups, setLocalBackups] = useState<LocalBackup[]>([]);
+  const [reminderHours, setReminderHours] = useState(24);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleExportBackup = async () => {
+  useEffect(() => {
+    (async () => {
+      setBackupStatusState(await getBackupStatus());
+      setLocalBackups(await getLocalBackups());
+      setReminderHours(await getReminderInterval());
+    })();
+  }, []);
+
+  const refreshBackupInfo = async () => {
+    setBackupStatusState(await getBackupStatus());
+    setLocalBackups(await getLocalBackups());
+  };
+
+  const handleShareBackup = async () => {
     try {
-      await exportBackup();
-      setBackupStatus('exported');
-      setTimeout(() => setBackupStatus('idle'), 3000);
+      const ok = await shareBackup();
+      if (ok) {
+        setBackupActionStatus('shared');
+        await refreshBackupInfo();
+        setTimeout(() => setBackupActionStatus('idle'), 3000);
+      }
     } catch {
-      setBackupStatus('error');
-      setTimeout(() => setBackupStatus('idle'), 3000);
+      setBackupActionStatus('error');
+      setTimeout(() => setBackupActionStatus('idle'), 3000);
     }
   };
 
@@ -45,8 +77,8 @@ export function HolidaySettings() {
     try {
       const result = await importBackup(file);
       setImportResult(`${result.workEntries} kayıt ve ${result.holidays} tatil geri yüklendi`);
-      setBackupStatus('imported');
-      setTimeout(() => { setBackupStatus('idle'); setImportResult(''); }, 4000);
+      setBackupActionStatus('imported');
+      setTimeout(() => { setBackupActionStatus('idle'); setImportResult(''); }, 4000);
       reload();
     } catch {
       setBackupStatus('error');
@@ -238,24 +270,49 @@ export function HolidaySettings() {
           Yedekleme
         </h2>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-border p-4 space-y-3">
+        {/* Backup Status */}
+        {backupStatus && (
+          <div className="bg-white rounded-2xl shadow-sm border border-border p-4 mb-3">
+            <div className="grid grid-cols-2 gap-3 text-center">
+              <div>
+                <div className="text-xs text-text-muted mb-1">Son Bulut Yedeği</div>
+                <div className={`text-sm font-semibold ${backupStatus.lastSharedBackup ? 'text-success' : 'text-text-muted'}`}>
+                  {backupStatus.lastSharedBackup
+                    ? new Date(backupStatus.lastSharedBackup).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : 'Henüz yok'}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-text-muted mb-1">Son Otomatik Yedek</div>
+                <div className={`text-sm font-semibold ${backupStatus.lastLocalBackup ? 'text-primary' : 'text-text-muted'}`}>
+                  {backupStatus.lastLocalBackup
+                    ? new Date(backupStatus.lastLocalBackup).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : 'Henüz yok'}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Share to Cloud */}
+        <div className="bg-white rounded-2xl shadow-sm border border-border p-4 space-y-3 mb-3">
           <p className="text-xs text-text-muted">
-            Verilerinizi JSON dosyası olarak yedekleyin. iCloud veya Google Drive'a kaydedin.
+            iCloud Drive veya Google Drive'a paylaşarak verilerinizi güvende tutun.
           </p>
 
           <motion.button
             whileTap={{ scale: 0.95 }}
-            onClick={handleExportBackup}
+            onClick={handleShareBackup}
             className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-all ${
-              backupStatus === 'exported'
+              backupActionStatus === 'shared'
                 ? 'bg-success-light text-success'
                 : 'bg-primary text-white'
             }`}
           >
-            {backupStatus === 'exported' ? (
-              <><Check size={18} /> Yedek indirildi!</>
+            {backupActionStatus === 'shared' ? (
+              <><Check size={18} /> Yedeklendi!</>
             ) : (
-              <><Download size={18} /> Yedeği İndir</>
+              <><Share2 size={18} /> iCloud / Google Drive'a Yedekle</>
             )}
           </motion.button>
 
@@ -263,19 +320,19 @@ export function HolidaySettings() {
             whileTap={{ scale: 0.95 }}
             onClick={() => fileInputRef.current?.click()}
             className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm border-2 border-dashed transition-all ${
-              backupStatus === 'imported'
+              backupActionStatus === 'imported'
                 ? 'border-success bg-success-light text-success'
-                : backupStatus === 'error'
+                : backupActionStatus === 'error'
                 ? 'border-holiday bg-holiday-light text-holiday'
                 : 'border-border text-text-secondary hover:border-primary'
             }`}
           >
-            {backupStatus === 'imported' ? (
+            {backupActionStatus === 'imported' ? (
               <><Check size={18} /> {importResult}</>
-            ) : backupStatus === 'error' ? (
+            ) : backupActionStatus === 'error' ? (
               <><AlertTriangle size={18} /> {importResult || 'Hata oluştu'}</>
             ) : (
-              <><Upload size={18} /> Yedeği Geri Yükle</>
+              <><Upload size={18} /> Dosyadan Geri Yükle</>
             )}
           </motion.button>
 
@@ -287,6 +344,79 @@ export function HolidaySettings() {
             className="hidden"
           />
         </div>
+
+        {/* Reminder Settings */}
+        <div className="bg-white rounded-2xl shadow-sm border border-border p-4 mb-3">
+          <div className="flex items-center gap-2 mb-3">
+            <Clock size={16} className="text-text-secondary" />
+            <span className="text-sm font-semibold text-text">Hatırlatma Sıklığı</span>
+          </div>
+          <div className="flex gap-2">
+            {[12, 24, 48].map((h) => (
+              <motion.button
+                key={h}
+                whileTap={{ scale: 0.95 }}
+                onClick={async () => {
+                  await setReminderInterval(h);
+                  setReminderHours(h);
+                }}
+                className={`flex-1 py-2 rounded-xl text-sm font-medium transition-all ${
+                  reminderHours === h
+                    ? 'bg-primary text-white'
+                    : 'bg-gray-100 text-text-secondary'
+                }`}
+              >
+                {h} saat
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {/* Local Backups */}
+        {localBackups.length > 0 && (
+          <div className="bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
+              <Database size={16} className="text-text-secondary" />
+              <span className="text-sm font-semibold text-text">
+                Otomatik Yedekler ({localBackups.length})
+              </span>
+            </div>
+            {localBackups.map((backup, i) => (
+              <div
+                key={backup.id}
+                className={`flex items-center justify-between px-4 py-2.5 ${
+                  i !== localBackups.length - 1 ? 'border-b border-border' : ''
+                }`}
+              >
+                <div>
+                  <div className="text-sm text-text">
+                    {new Date(backup.createdAt).toLocaleDateString('tr-TR', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </div>
+                  <div className="text-xs text-text-muted">{backup.entryCount} kayıt</div>
+                </div>
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={async () => {
+                    if (confirm('Bu yedekten geri yüklemek istediğinizden emin misiniz?')) {
+                      await restoreFromLocalBackup(backup.id!);
+                      reload();
+                    }
+                  }}
+                  className="flex items-center gap-1 text-xs text-primary font-medium px-2 py-1 rounded-lg bg-blue-50"
+                >
+                  <RotateCcw size={12} />
+                  Yükle
+                </motion.button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
