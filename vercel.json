@@ -1,16 +1,12 @@
 {
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
   "crons": [
     {
       "path": "/api/cron/notify",
       "schedule": "0 19 * * 1-5"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        { "key": "x-vercel-protection-bypass", "value": "true" }
-      ]
     }
   ]
 }
