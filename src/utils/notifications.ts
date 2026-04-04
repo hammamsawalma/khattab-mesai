@@ -22,7 +22,7 @@ export async function getPushPermission(): Promise<NotificationPermission> {
 export async function subscribeToPush(): Promise<boolean> {
   try {
     // Register the push service worker
-    const registration = await navigator.serviceWorker.register('/sw-push.js');
+    const registration = await navigator.serviceWorker.register('/sw.js');
     await navigator.serviceWorker.ready;
 
     // Request permission
@@ -61,7 +61,7 @@ export async function subscribeToPush(): Promise<boolean> {
 
 export async function unsubscribeFromPush(): Promise<boolean> {
   try {
-    const registration = await navigator.serviceWorker.getRegistration('/sw-push.js');
+    const registration = await navigator.serviceWorker.getRegistration('/sw.js');
     if (!registration) return true;
 
     const subscription = await registration.pushManager.getSubscription();
