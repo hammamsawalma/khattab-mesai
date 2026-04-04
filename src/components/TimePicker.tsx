@@ -64,7 +64,7 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
               className="bg-white rounded-t-3xl w-full max-w-lg shadow-2xl"
-              style={{ paddingBottom: 'env(safe-area-inset-bottom, 16px)' }}
+              style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 16px), 24px)' }}
             >
               {/* Header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border">
