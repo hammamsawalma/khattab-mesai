@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft,
@@ -8,9 +8,15 @@ import {
   Calendar,
   ToggleLeft,
   ToggleRight,
+  Download,
+  Upload,
+  Shield,
+  Check,
+  AlertTriangle,
 } from 'lucide-react';
 import { tr } from '../i18n/tr';
 import { useHolidays } from '../hooks/useHolidays';
+import { exportBackup, importBackup } from '../utils/backup';
 
 export function HolidaySettings() {
   const today = new Date();
@@ -18,12 +24,44 @@ export function HolidaySettings() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [newName, setNewName] = useState('');
+  const [backupStatus, setBackupStatus] = useState<'idle' | 'exported' | 'imported' | 'error'>('idle');
+  const [importResult, setImportResult] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExportBackup = async () => {
+    try {
+      await exportBackup();
+      setBackupStatus('exported');
+      setTimeout(() => setBackupStatus('idle'), 3000);
+    } catch {
+      setBackupStatus('error');
+      setTimeout(() => setBackupStatus('idle'), 3000);
+    }
+  };
+
+  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const result = await importBackup(file);
+      setImportResult(`${result.workEntries} kayıt ve ${result.holidays} tatil geri yüklendi`);
+      setBackupStatus('imported');
+      setTimeout(() => { setBackupStatus('idle'); setImportResult(''); }, 4000);
+      reload();
+    } catch {
+      setBackupStatus('error');
+      setImportResult('Dosya okunamadı');
+      setTimeout(() => { setBackupStatus('idle'); setImportResult(''); }, 3000);
+    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const {
     holidays,
     toggleHoliday,
     addCustomHoliday,
     deleteCustomHoliday,
+    reload,
   } = useHolidays(year);
 
   const builtInHolidays = holidays.filter(
@@ -191,6 +229,64 @@ export function HolidaySettings() {
             <p className="text-sm text-text-muted">{tr.holidays.noCustom}</p>
           </div>
         )}
+      </div>
+
+      {/* Backup & Restore */}
+      <div className="mt-8">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-text-secondary mb-3">
+          <Shield size={16} />
+          Yedekleme
+        </h2>
+
+        <div className="bg-white rounded-2xl shadow-sm border border-border p-4 space-y-3">
+          <p className="text-xs text-text-muted">
+            Verilerinizi JSON dosyası olarak yedekleyin. iCloud veya Google Drive'a kaydedin.
+          </p>
+
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            onClick={handleExportBackup}
+            className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-all ${
+              backupStatus === 'exported'
+                ? 'bg-success-light text-success'
+                : 'bg-primary text-white'
+            }`}
+          >
+            {backupStatus === 'exported' ? (
+              <><Check size={18} /> Yedek indirildi!</>
+            ) : (
+              <><Download size={18} /> Yedeği İndir</>
+            )}
+          </motion.button>
+
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            onClick={() => fileInputRef.current?.click()}
+            className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm border-2 border-dashed transition-all ${
+              backupStatus === 'imported'
+                ? 'border-success bg-success-light text-success'
+                : backupStatus === 'error'
+                ? 'border-holiday bg-holiday-light text-holiday'
+                : 'border-border text-text-secondary hover:border-primary'
+            }`}
+          >
+            {backupStatus === 'imported' ? (
+              <><Check size={18} /> {importResult}</>
+            ) : backupStatus === 'error' ? (
+              <><AlertTriangle size={18} /> {importResult || 'Hata oluştu'}</>
+            ) : (
+              <><Upload size={18} /> Yedeği Geri Yükle</>
+            )}
+          </motion.button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleImportBackup}
+            className="hidden"
+          />
+        </div>
       </div>
     </div>
   );
