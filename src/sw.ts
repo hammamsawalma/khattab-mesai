@@ -1,5 +1,7 @@
 import { precacheAndRoute } from 'workbox-precaching';
 
+declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: any[] };
+
 // Precache all assets
 precacheAndRoute(self.__WB_MANIFEST);
 
