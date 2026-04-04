@@ -104,8 +104,8 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
                     })
                   )}
                 </div>
-                {/* Safe area spacer inside scroll */}
-                <div style={{ height: 'max(env(safe-area-inset-bottom, 16px), 24px)' }} />
+                {/* Spacer to ensure last row scrolls above nav bar + safe area */}
+                <div style={{ height: 'calc(80px + env(safe-area-inset-bottom, 20px))' }} />
               </div>
             </motion.div>
           </motion.div>
