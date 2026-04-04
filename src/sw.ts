@@ -1,18 +1,19 @@
+/// <reference lib="webworker" />
 import { precacheAndRoute } from 'workbox-precaching';
 
-declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: any[] };
-
-// Precache all assets
+// @ts-ignore - injected by workbox
 precacheAndRoute(self.__WB_MANIFEST);
 
+const sw = self as unknown as ServiceWorkerGlobalScope;
+
 // Push notification handler
-self.addEventListener('push', (event: any) => {
+sw.addEventListener('push', (event) => {
   if (!event.data) return;
 
   const data = event.data.json();
 
   event.waitUntil(
-    (self as any).registration.showNotification(data.title || 'Mesai Takip', {
+    sw.registration.showNotification(data.title || 'Mesai Takip', {
       body: data.body || 'Mesai kaydınızı girmeyi unutmayın!',
       icon: data.icon || '/icon-192.png',
       badge: '/icon-192.png',
@@ -25,18 +26,18 @@ self.addEventListener('push', (event: any) => {
 });
 
 // Notification click handler
-self.addEventListener('notificationclick', (event: any) => {
+sw.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = event.notification.data?.url || '/';
 
   event.waitUntil(
-    (self as any).clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList: any[]) => {
+    sw.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes((self as any).location.origin) && 'focus' in client) {
-          return client.focus();
+        if (client.url.includes(sw.location.origin) && 'focus' in client) {
+          return (client as WindowClient).focus();
         }
       }
-      return (self as any).clients.openWindow(url);
+      return sw.clients.openWindow(url);
     })
   );
 });
