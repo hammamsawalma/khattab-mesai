@@ -9,7 +9,7 @@ import { HolidaySettings } from './pages/HolidaySettings';
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="max-w-lg mx-auto min-h-svh bg-bg pt-2">
+      <div className="max-w-lg mx-auto min-h-svh bg-bg pt-safe">
         <BackupReminder />
         <Routes>
           <Route path="/" element={<DailyEntry />} />

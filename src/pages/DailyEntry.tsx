@@ -15,6 +15,7 @@ import {
   Check,
 } from 'lucide-react';
 import { tr } from '../i18n/tr';
+import { TimePicker } from '../components/TimePicker';
 import { useWorkEntries } from '../hooks/useWorkEntries';
 import { useHolidays } from '../hooks/useHolidays';
 import { calculateOvertimeMinutes, formatMinutesToHours } from '../utils/overtime';
@@ -25,8 +26,8 @@ export function DailyEntry() {
   const [selectedDate, setSelectedDate] = useState(
     dateParam || format(new Date(), 'yyyy-MM-dd')
   );
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
+  const [startTime, setStartTime] = useState('08:00');
+  const [endTime, setEndTime] = useState('18:00');
   const [totalKm, setTotalKm] = useState('');
   const [location, setLocation] = useState('SSH');
   const [customLocation, setCustomLocation] = useState('');
@@ -64,8 +65,8 @@ export function DailyEntry() {
           setCustomLocation(loc);
         }
       } else {
-        setStartTime('');
-        setEndTime('');
+        setStartTime('08:00');
+        setEndTime('18:00');
         setTotalKm('');
         setLocation('SSH');
         setCustomLocation('');
@@ -241,28 +242,16 @@ export function DailyEntry() {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs text-text-muted mb-1.5 font-medium">
-              {tr.daily.startTime}
-            </label>
-            <input
-              type="time"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              className="w-full text-center text-2xl font-bold py-3 px-2 rounded-xl border border-border bg-bg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-text-muted mb-1.5 font-medium">
-              {tr.daily.endTime}
-            </label>
-            <input
-              type="time"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              className="w-full text-center text-2xl font-bold py-3 px-2 rounded-xl border border-border bg-bg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-            />
-          </div>
+          <TimePicker
+            value={startTime}
+            onChange={setStartTime}
+            label={tr.daily.startTime}
+          />
+          <TimePicker
+            value={endTime}
+            onChange={setEndTime}
+            label={tr.daily.endTime}
+          />
         </div>
 
         {/* Copy yesterday button */}
