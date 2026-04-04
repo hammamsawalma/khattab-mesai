@@ -1,75 +1,45 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import webpush from 'web-push';
-import fs from 'fs';
-
-const SUBS_FILE = '/tmp/push-subscriptions.json';
 
 const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY || '';
 const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY || '';
 const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:h.sawalma@gmail.com';
 
-webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
-
-function readSubscriptions(): any[] {
-  try {
-    if (fs.existsSync(SUBS_FILE)) {
-      return JSON.parse(fs.readFileSync(SUBS_FILE, 'utf-8'));
-    }
-  } catch {}
-  return [];
-}
-
-function writeSubscriptions(subs: any[]) {
-  fs.writeFileSync(SUBS_FILE, JSON.stringify(subs));
-}
-
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Verify this is called by Vercel Cron (or manual trigger)
-  const authHeader = req.headers.authorization;
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}` && !process.env.VERCEL) {
-    return res.status(401).json({ error: 'Unauthorized' });
+  if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
+    return res.status(500).json({ error: 'VAPID keys not configured' });
   }
 
-  const subscriptions = readSubscriptions();
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
 
-  if (subscriptions.length === 0) {
-    return res.status(200).json({ message: 'No subscriptions', sent: 0 });
+  // Read subscription from env var (set by /api/subscribe)
+  const subJson = process.env.PUSH_SUBSCRIPTION;
+  if (!subJson) {
+    return res.status(200).json({ message: 'No subscription found', sent: 0 });
+  }
+
+  let subscription: any;
+  try {
+    subscription = JSON.parse(subJson);
+  } catch {
+    return res.status(500).json({ error: 'Invalid subscription data' });
   }
 
   const payload = JSON.stringify({
     title: 'Mesai Hatırlatma',
-    body: "Bugünkü mesai kaydını girmeyi unutmayın! 📝",
+    body: 'Bugünkü mesai kaydını girmeyi unutmayın!',
     icon: '/icon-192.png',
     url: '/',
   });
 
-  const results = await Promise.allSettled(
-    subscriptions.map((sub: any) =>
-      webpush.sendNotification(sub, payload).catch((err) => {
-        // Remove expired/invalid subscriptions
-        if (err.statusCode === 410 || err.statusCode === 404) {
-          return { expired: true, endpoint: sub.endpoint };
-        }
-        throw err;
-      })
-    )
-  );
-
-  // Clean up expired subscriptions
-  const expiredEndpoints = results
-    .filter((r) => r.status === 'fulfilled' && (r.value as any)?.expired)
-    .map((r) => (r as any).value.endpoint);
-
-  if (expiredEndpoints.length > 0) {
-    const cleaned = subscriptions.filter(
-      (s: any) => !expiredEndpoints.includes(s.endpoint)
-    );
-    writeSubscriptions(cleaned);
+  try {
+    await webpush.sendNotification(subscription, payload);
+    return res.status(200).json({ message: 'Notification sent', sent: 1 });
+  } catch (err: any) {
+    return res.status(200).json({
+      message: 'Send failed',
+      error: err.message,
+      statusCode: err.statusCode,
+    });
   }
-
-  const sent = results.filter(
-    (r) => r.status === 'fulfilled' && !(r as any).value?.expired
-  ).length;
-
-  return res.status(200).json({ message: 'Notifications sent', sent, total: subscriptions.length });
 }
