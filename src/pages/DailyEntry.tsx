@@ -217,20 +217,20 @@ export function DailyEntry() {
             Dış Saha
           </motion.button>
         </div>
-        <AnimatePresence>
-          {location === 'custom' && (
-            <motion.input
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
+        {location === 'custom' && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <input
               type="text"
               value={customLocation}
               onChange={(e) => setCustomLocation(e.target.value)}
               placeholder="Konum adı girin..."
               className="w-full py-2.5 px-3 rounded-xl border border-border bg-bg text-sm outline-none focus:border-success focus:ring-2 focus:ring-success/20"
             />
-          )}
-        </AnimatePresence>
+          </motion.div>
+        )}
       </div>
 
       {/* Time Inputs */}
