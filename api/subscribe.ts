@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
-const PROJECT_ID = process.env.VERCEL_PROJECT_ID || 'prj_Go4CK6R6tjsMFmnYACjWbiYHQSC8';
+const PROJECT_ID = process.env.VERCEL_PROJECT_ID || 'prj_0eRF0xu63dQfZYzvSgOO6JZsmptW';
 const TEAM_ID = process.env.VERCEL_TEAM_ID || 'team_rAPt4UHEMqyb8hYceDiJECtg';
 const API_TOKEN = process.env.VERCEL_API_TOKEN || '';
 
