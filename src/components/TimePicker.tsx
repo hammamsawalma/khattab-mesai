@@ -64,7 +64,6 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
               className="bg-white rounded-t-3xl w-full max-w-lg shadow-2xl"
-              style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 16px), 24px)' }}
             >
               {/* Header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-border">
@@ -80,7 +79,7 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
               {/* Time Grid */}
               <div
                 ref={listRef}
-                className="max-h-72 overflow-y-auto overscroll-contain px-3 py-2"
+                className="max-h-72 overflow-y-auto overscroll-contain px-3 pt-2"
               >
                 <div className="grid grid-cols-4 gap-1.5">
                   {HOURS.map((hour) =>
@@ -105,6 +104,8 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
                     })
                   )}
                 </div>
+                {/* Safe area spacer inside scroll */}
+                <div style={{ height: 'max(env(safe-area-inset-bottom, 16px), 24px)' }} />
               </div>
             </motion.div>
           </motion.div>
