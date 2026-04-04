@@ -130,6 +130,7 @@ export function MonthlyReport() {
                   <th className="py-2.5 px-2 text-left font-medium">{tr.report.type}</th>
                   <th className="py-2.5 px-2 text-center font-medium">{tr.report.start}</th>
                   <th className="py-2.5 px-2 text-center font-medium">{tr.report.end}</th>
+                  <th className="py-2.5 px-2 text-center font-medium">Konum</th>
                   <th className="py-2.5 px-2 text-center font-medium">Mesai</th>
                   <th className="py-2.5 px-3 text-center font-medium">KM</th>
                 </tr>
@@ -158,6 +159,9 @@ export function MonthlyReport() {
                       <td className="py-2 px-2 text-center text-text-secondary">
                         {entry.endTime}
                       </td>
+                      <td className="py-2 px-2 text-center text-xs text-success font-medium">
+                        {entry.location || 'SSH'}
+                      </td>
                       <td className={`py-2 px-2 text-center font-semibold ${
                         entry.overtimeMinutes > 0 ? 'text-overtime' : 'text-text-muted'
                       }`}>
@@ -173,7 +177,7 @@ export function MonthlyReport() {
                 })}
                 {/* Totals Row */}
                 <tr className="bg-gray-100 font-bold border-t-2 border-border">
-                  <td colSpan={4} className="py-2.5 px-3 text-right text-text">
+                  <td colSpan={5} className="py-2.5 px-3 text-right text-text">
                     {tr.report.total}
                   </td>
                   <td className="py-2.5 px-2 text-center text-overtime">

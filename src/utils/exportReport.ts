@@ -39,6 +39,7 @@ function buildTableRows(data: ReportData) {
       getDayType(entry.date, data.isHoliday, data.getHolidayName),
       entry.startTime,
       entry.endTime,
+      entry.location || 'SSH',
       formatMinutesToHours(entry.overtimeMinutes),
       entry.totalKm > 0 ? String(entry.totalKm) : '-',
     ]);
@@ -81,6 +82,7 @@ export function exportToPDF(data: ReportData) {
         tr.report.type,
         tr.report.start,
         tr.report.end,
+        'Konum',
         tr.report.overtimeH,
         tr.report.km,
       ],
@@ -88,6 +90,7 @@ export function exportToPDF(data: ReportData) {
     body: rows,
     foot: [
       [
+        '',
         '',
         '',
         '',
@@ -115,6 +118,7 @@ export function exportToExcel(data: ReportData) {
     tr.report.type,
     tr.report.start,
     tr.report.end,
+    'Konum',
     `${tr.report.overtimeH} (saat)`,
     `${tr.report.overtimeH} (dakika)`,
     tr.report.km,
@@ -128,6 +132,7 @@ export function exportToExcel(data: ReportData) {
       getDayType(entry.date, data.isHoliday, data.getHolidayName),
       entry.startTime,
       entry.endTime,
+      entry.location || 'SSH',
       parseFloat(formatMinutesToDecimal(entry.overtimeMinutes)),
       entry.overtimeMinutes,
       entry.totalKm,
@@ -141,6 +146,7 @@ export function exportToExcel(data: ReportData) {
   const totalKm = data.entries.reduce((sum, e) => sum + e.totalKm, 0);
 
   rows.push([
+    '',
     '',
     '',
     '',
@@ -160,6 +166,7 @@ export function exportToExcel(data: ReportData) {
     { wch: 15 },
     { wch: 10 },
     { wch: 10 },
+    { wch: 15 },
     { wch: 14 },
     { wch: 14 },
     { wch: 8 },

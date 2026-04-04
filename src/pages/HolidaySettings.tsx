@@ -29,6 +29,12 @@ import {
   setReminderInterval,
   type BackupStatus,
 } from '../utils/backup';
+import {
+  isPushSupported,
+  isPushEnabled,
+  subscribeToPush,
+  unsubscribeFromPush,
+} from '../utils/notifications';
 import type { LocalBackup } from '../db/database';
 
 export function HolidaySettings() {
@@ -42,6 +48,9 @@ export function HolidaySettings() {
   const [backupStatus, setBackupStatusState] = useState<BackupStatus | null>(null);
   const [localBackups, setLocalBackups] = useState<LocalBackup[]>([]);
   const [reminderHours, setReminderHours] = useState(24);
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushLoading, setPushLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -49,6 +58,8 @@ export function HolidaySettings() {
       setBackupStatusState(await getBackupStatus());
       setLocalBackups(await getLocalBackups());
       setReminderHours(await getReminderInterval());
+      setPushSupported(await isPushSupported());
+      setPushEnabled(isPushEnabled());
     })();
   }, []);
 
@@ -262,6 +273,52 @@ export function HolidaySettings() {
           </div>
         )}
       </div>
+
+      {/* Push Notifications */}
+      {pushSupported && (
+        <div className="mt-8">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-text-secondary mb-3">
+            <AlertTriangle size={16} />
+            Bildirimler
+          </h2>
+          <div className="bg-white rounded-2xl shadow-sm border border-border p-4">
+            <p className="text-xs text-text-muted mb-3">
+              Her gün saat 22:00'de mesai kaydı hatırlatması alın.
+            </p>
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              disabled={pushLoading}
+              onClick={async () => {
+                setPushLoading(true);
+                if (pushEnabled) {
+                  const ok = await unsubscribeFromPush();
+                  if (ok) setPushEnabled(false);
+                } else {
+                  const ok = await subscribeToPush();
+                  if (ok) setPushEnabled(true);
+                }
+                setPushLoading(false);
+              }}
+              className={`w-full py-3 rounded-xl font-semibold text-sm transition-all ${
+                pushEnabled
+                  ? 'bg-gray-100 text-text-secondary'
+                  : 'bg-primary text-white'
+              }`}
+            >
+              {pushLoading
+                ? 'Yükleniyor...'
+                : pushEnabled
+                ? 'Bildirimleri Kapat'
+                : 'Bildirimleri Etkinleştir'}
+            </motion.button>
+            {pushEnabled && (
+              <div className="mt-2 text-center text-xs text-success font-medium">
+                Bildirimler aktif - Her gün 22:00
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Backup & Restore */}
       <div className="mt-8">

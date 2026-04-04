@@ -41,6 +41,17 @@ class KhattabDB extends Dexie {
       localBackups: '++id, createdAt',
       backupSettings: '++id, &key',
     });
+    this.version(3).stores({
+      workEntries: '++id, &date',
+      holidays: '++id, &date, isBuiltIn',
+      backupLog: '++id, type, createdAt',
+      localBackups: '++id, createdAt',
+      backupSettings: '++id, &key',
+    }).upgrade((tx) => {
+      return tx.table('workEntries').toCollection().modify((entry) => {
+        if (!entry.location) entry.location = 'SSH';
+      });
+    });
   }
 }
 

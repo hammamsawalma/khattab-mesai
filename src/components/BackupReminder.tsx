@@ -11,7 +11,6 @@ export function BackupReminder() {
 
   const isUrgent = status.isUrgent;
   const bgColor = isUrgent ? 'bg-holiday' : 'bg-overtime';
-  const textColor = 'text-white';
 
   const daysSinceBackup = status.lastSharedBackup
     ? Math.floor(
@@ -37,43 +36,38 @@ export function BackupReminder() {
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
+        initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        className={`mx-4 mb-3 rounded-2xl ${bgColor} ${textColor} p-3 shadow-lg`}
+        exit={{ opacity: 0, y: 50 }}
+        className={`fixed bottom-20 left-3 right-3 max-w-lg mx-auto z-40 rounded-2xl ${bgColor} text-white p-3 shadow-xl`}
+        style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="flex items-start gap-2.5">
-          <div className="mt-0.5">
-            {isUrgent ? (
-              <AlertTriangle size={20} />
-            ) : (
-              <Shield size={20} />
-            )}
+        <div className="flex items-center gap-2.5">
+          <div className="shrink-0">
+            {isUrgent ? <AlertTriangle size={20} /> : <Shield size={20} />}
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="font-semibold text-sm">{message}</div>
-            <div className="text-xs opacity-80 mt-0.5">
-              iCloud veya Google Drive'a kaydedin
-            </div>
-
-            <motion.button
-              whileTap={{ scale: 0.95 }}
-              onClick={onShare}
-              disabled={sharing}
-              className="mt-2 flex items-center gap-1.5 bg-white/20 hover:bg-white/30 rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors"
-            >
-              <Share2 size={14} />
-              {sharing ? 'Paylaşılıyor...' : 'Şimdi Yedekle'}
-            </motion.button>
+            <div className="font-semibold text-sm leading-tight">{message}</div>
           </div>
 
-          <button
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={onShare}
+            disabled={sharing}
+            className="shrink-0 flex items-center gap-1.5 bg-white/25 rounded-xl px-3 py-2 text-sm font-bold"
+          >
+            <Share2 size={14} />
+            {sharing ? '...' : 'Yedekle'}
+          </motion.button>
+
+          <motion.button
+            whileTap={{ scale: 0.85 }}
             onClick={handleDismiss}
-            className="p-1 opacity-60 hover:opacity-100 transition-opacity"
+            className="shrink-0 p-2 -mr-1 bg-white/15 rounded-xl"
           >
             <X size={18} />
-          </button>
+          </motion.button>
         </div>
       </motion.div>
     </AnimatePresence>

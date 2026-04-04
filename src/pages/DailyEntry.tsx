@@ -28,6 +28,8 @@ export function DailyEntry() {
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [totalKm, setTotalKm] = useState('');
+  const [location, setLocation] = useState('SSH');
+  const [customLocation, setCustomLocation] = useState('');
   const [saved, setSaved] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -53,10 +55,20 @@ export function DailyEntry() {
         setStartTime(entry.startTime);
         setEndTime(entry.endTime);
         setTotalKm(entry.totalKm > 0 ? String(entry.totalKm) : '');
+        const loc = entry.location || 'SSH';
+        if (loc === 'SSH') {
+          setLocation('SSH');
+          setCustomLocation('');
+        } else {
+          setLocation('custom');
+          setCustomLocation(loc);
+        }
       } else {
         setStartTime('');
         setEndTime('');
         setTotalKm('');
+        setLocation('SSH');
+        setCustomLocation('');
       }
       setSaved(false);
     })();
@@ -91,6 +103,7 @@ export function DailyEntry() {
       startTime,
       endTime,
       totalKm: totalKm ? parseFloat(totalKm) : 0,
+      location: location === 'SSH' ? 'SSH' : customLocation || 'Dış Saha',
       overtimeMinutes: overtime,
     });
     setSaved(true);
@@ -173,6 +186,52 @@ export function DailyEntry() {
           </span>
         )}
       </motion.div>
+
+      {/* Location */}
+      <div className="bg-white rounded-2xl shadow-sm border border-border p-4 mb-4">
+        <div className="flex items-center gap-2 mb-3">
+          <MapPin size={18} className="text-success" />
+          <span className="font-semibold text-text">Konum</span>
+        </div>
+        <div className="flex gap-2 mb-2">
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setLocation('SSH')}
+            className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+              location === 'SSH'
+                ? 'bg-success text-white'
+                : 'bg-gray-100 text-text-secondary'
+            }`}
+          >
+            SSH
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setLocation('custom')}
+            className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+              location === 'custom'
+                ? 'bg-success text-white'
+                : 'bg-gray-100 text-text-secondary'
+            }`}
+          >
+            Dış Saha
+          </motion.button>
+        </div>
+        <AnimatePresence>
+          {location === 'custom' && (
+            <motion.input
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              type="text"
+              value={customLocation}
+              onChange={(e) => setCustomLocation(e.target.value)}
+              placeholder="Konum adı girin..."
+              className="w-full py-2.5 px-3 rounded-xl border border-border bg-bg text-sm outline-none focus:border-success focus:ring-2 focus:ring-success/20"
+            />
+          )}
+        </AnimatePresence>
+      </div>
 
       {/* Time Inputs */}
       <div className="bg-white rounded-2xl shadow-sm border border-border p-4 mb-4">

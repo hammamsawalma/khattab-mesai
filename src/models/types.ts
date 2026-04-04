@@ -4,6 +4,7 @@ export interface WorkEntry {
   startTime: string;       // "07:30" HH:mm
   endTime: string;         // "19:00" HH:mm
   totalKm: number;         // 45.5
+  location: string;        // "SSH" default, or custom location
   overtimeMinutes: number; // computed before save
   createdAt: Date;
   updatedAt: Date;
