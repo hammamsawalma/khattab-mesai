@@ -138,7 +138,7 @@ export function DailyEntry() {
     : tr.daily.workday;
 
   return (
-    <div className="px-4 pt-2 pb-24">
+    <div className="px-4 pt-2 pb-44">
       {/* Date Navigator */}
       <div className="flex items-center justify-between mb-4">
         <motion.button
@@ -150,14 +150,9 @@ export function DailyEntry() {
         </motion.button>
 
         <div className="text-center">
-          <motion.div
-            key={selectedDate}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-lg font-bold text-text"
-          >
+          <div className="text-lg font-bold text-text">
             {format(dateObj, 'd MMMM yyyy', { locale: trLocale })}
-          </motion.div>
+          </div>
           <div className="text-sm text-text-secondary">
             {format(dateObj, 'EEEE', { locale: trLocale })}
           </div>
@@ -173,20 +168,15 @@ export function DailyEntry() {
       </div>
 
       {/* Day Status Badge */}
-      <motion.div
-        key={selectedDate + '-badge'}
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className={`flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-sm font-medium mb-5 ${dayStatusColor}`}
-      >
+      <div className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold mb-4 ${dayStatusColor}`}>
         {isOvertimeDay && <AlertTriangle size={14} />}
         {dayStatusText}
         {isOvertimeDay && (
-          <span className="text-xs opacity-75">
+          <span className="text-xs font-normal">
             — tüm saatler fazla mesai
           </span>
         )}
-      </motion.div>
+      </div>
 
       {/* Location */}
       <div className="bg-white rounded-2xl shadow-sm border border-border p-4 mb-4">

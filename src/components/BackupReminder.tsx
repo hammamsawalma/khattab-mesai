@@ -39,8 +39,8 @@ export function BackupReminder() {
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 50 }}
-        className={`fixed bottom-20 left-3 right-3 max-w-lg mx-auto z-40 rounded-2xl ${bgColor} text-white p-3 shadow-xl`}
-        style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className={`fixed left-3 right-3 max-w-lg mx-auto z-40 rounded-2xl ${bgColor} text-white p-3 shadow-xl`}
+        style={{ bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
       >
         <div className="flex items-center gap-2.5">
           <div className="shrink-0">

@@ -67,7 +67,7 @@ export function MonthlyReport() {
   };
 
   return (
-    <div className="px-4 pt-2 pb-24">
+    <div className="px-4 pt-2 pb-44">
       {/* Month Navigator */}
       <div className="flex items-center justify-between mb-4">
         <motion.button
@@ -78,14 +78,9 @@ export function MonthlyReport() {
           <ChevronLeft size={22} className="text-text-secondary" />
         </motion.button>
 
-        <motion.h1
-          key={`${year}-${month}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-lg font-bold text-text"
-        >
+        <h1 className="text-lg font-bold text-text">
           {tr.calendar.months[month]} {year}
-        </motion.h1>
+        </h1>
 
         <motion.button
           whileTap={{ scale: 0.85 }}
@@ -128,11 +123,10 @@ export function MonthlyReport() {
                 <tr className="bg-primary text-white">
                   <th className="py-2.5 px-3 text-left font-medium">{tr.report.date}</th>
                   <th className="py-2.5 px-2 text-left font-medium">{tr.report.type}</th>
-                  <th className="py-2.5 px-2 text-center font-medium">{tr.report.start}</th>
-                  <th className="py-2.5 px-2 text-center font-medium">{tr.report.end}</th>
-                  <th className="py-2.5 px-2 text-center font-medium">Konum</th>
-                  <th className="py-2.5 px-2 text-center font-medium">Mesai</th>
-                  <th className="py-2.5 px-3 text-center font-medium">KM</th>
+                  <th className="py-2.5 px-1.5 text-center font-medium">{tr.report.start}</th>
+                  <th className="py-2.5 px-1.5 text-center font-medium">{tr.report.end}</th>
+                  <th className="py-2.5 px-1.5 text-center font-medium">Mesai</th>
+                  <th className="py-2.5 px-1.5 text-center font-medium">KM</th>
                 </tr>
               </thead>
               <tbody>
@@ -153,23 +147,20 @@ export function MonthlyReport() {
                       <td className={`py-2 px-2 text-xs font-medium ${dayType.color}`}>
                         {dayType.label}
                       </td>
-                      <td className="py-2 px-2 text-center text-text-secondary">
+                      <td className="py-2 px-1.5 text-center text-text-secondary text-xs">
                         {entry.startTime}
                       </td>
-                      <td className="py-2 px-2 text-center text-text-secondary">
+                      <td className="py-2 px-1.5 text-center text-text-secondary text-xs">
                         {entry.endTime}
                       </td>
-                      <td className="py-2 px-2 text-center text-xs text-success font-medium">
-                        {entry.location || 'SSH'}
-                      </td>
-                      <td className={`py-2 px-2 text-center font-semibold ${
+                      <td className={`py-2 px-1.5 text-center font-semibold text-xs ${
                         entry.overtimeMinutes > 0 ? 'text-overtime' : 'text-text-muted'
                       }`}>
                         {entry.overtimeMinutes > 0
                           ? formatMinutesToHours(entry.overtimeMinutes)
                           : '-'}
                       </td>
-                      <td className="py-2 px-3 text-center text-km font-medium">
+                      <td className="py-2 px-1.5 text-center text-km font-medium text-xs">
                         {entry.totalKm > 0 ? entry.totalKm : '-'}
                       </td>
                     </tr>
@@ -177,7 +168,7 @@ export function MonthlyReport() {
                 })}
                 {/* Totals Row */}
                 <tr className="bg-gray-100 font-bold border-t-2 border-border">
-                  <td colSpan={5} className="py-2.5 px-3 text-right text-text">
+                  <td colSpan={4} className="py-2.5 px-3 text-right text-text">
                     {tr.report.total}
                   </td>
                   <td className="py-2.5 px-2 text-center text-overtime">

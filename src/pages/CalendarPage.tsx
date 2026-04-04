@@ -70,7 +70,7 @@ export function CalendarPage() {
   };
 
   return (
-    <div className="px-4 pt-2 pb-24">
+    <div className="px-4 pt-2 pb-44">
       {/* Month Navigator */}
       <div className="flex items-center justify-between mb-4">
         <motion.button
@@ -81,14 +81,9 @@ export function CalendarPage() {
           <ChevronLeft size={22} className="text-text-secondary" />
         </motion.button>
 
-        <motion.h1
-          key={`${year}-${month}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-lg font-bold text-text"
-        >
+        <h1 className="text-lg font-bold text-text">
           {tr.calendar.months[month]} {year}
-        </motion.h1>
+        </h1>
 
         <motion.button
           whileTap={{ scale: 0.85 }}

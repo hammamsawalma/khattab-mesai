@@ -123,7 +123,7 @@ export function HolidaySettings() {
   };
 
   return (
-    <div className="px-4 pt-2 pb-24">
+    <div className="px-4 pt-2 pb-48">
       {/* Year Navigator */}
       <div className="flex items-center justify-between mb-5">
         <motion.button
