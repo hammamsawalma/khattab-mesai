@@ -20,8 +20,9 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
   useEffect(() => {
     if (open && listRef.current && h >= 0) {
       const index = h * 2 + (m === 30 ? 1 : 0);
-      const itemHeight = 44;
-      listRef.current.scrollTop = Math.max(0, index * itemHeight - 88);
+      const rowIndex = Math.floor(index / 4);
+      const rowHeight = 44;
+      listRef.current.scrollTop = Math.max(0, rowIndex * rowHeight - 88);
     }
   }, [open, h, m]);
 
@@ -54,19 +55,18 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end justify-center"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
             onClick={() => setOpen(false)}
           >
             <motion.div
-              initial={{ y: 300 }}
-              animate={{ y: 0 }}
-              exit={{ y: 300 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-t-3xl w-full max-w-lg shadow-2xl"
+              className="bg-white rounded-2xl w-full max-w-sm shadow-2xl"
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
                 <span className="text-base font-bold text-text">{label}</span>
                 <button
                   onClick={() => setOpen(false)}
@@ -79,7 +79,7 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
               {/* Time Grid */}
               <div
                 ref={listRef}
-                className="max-h-72 overflow-y-auto overscroll-contain px-3 pt-2"
+                className="max-h-80 overflow-y-auto overscroll-contain px-3 py-2"
               >
                 <div className="grid grid-cols-4 gap-1.5">
                   {HOURS.map((hour) =>
@@ -104,8 +104,6 @@ export function TimePicker({ value, onChange, label }: TimePickerProps) {
                     })
                   )}
                 </div>
-                {/* Spacer to ensure last row scrolls above nav bar + safe area */}
-                <div style={{ height: 'calc(80px + env(safe-area-inset-bottom, 20px))' }} />
               </div>
             </motion.div>
           </motion.div>
