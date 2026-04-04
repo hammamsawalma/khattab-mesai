@@ -5,6 +5,16 @@ const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY || '';
 const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY || '';
 const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:h.sawalma@gmail.com';
 
+function parseSubscriptions(): any[] {
+  try {
+    const raw = process.env.PUSH_SUBSCRIPTIONS;
+    if (raw) return JSON.parse(raw);
+    const old = process.env.PUSH_SUBSCRIPTION;
+    if (old) return [JSON.parse(old)];
+  } catch {}
+  return [];
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
     return res.status(500).json({ error: 'VAPID keys not configured' });
@@ -12,17 +22,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
 
-  // Read subscription from env var (set by /api/subscribe)
-  const subJson = process.env.PUSH_SUBSCRIPTION;
-  if (!subJson) {
-    return res.status(200).json({ message: 'No subscription found', sent: 0 });
-  }
-
-  let subscription: any;
-  try {
-    subscription = JSON.parse(subJson);
-  } catch {
-    return res.status(500).json({ error: 'Invalid subscription data' });
+  const subscriptions = parseSubscriptions();
+  if (subscriptions.length === 0) {
+    return res.status(200).json({ message: 'No subscriptions found', sent: 0 });
   }
 
   const payload = JSON.stringify({
@@ -32,14 +34,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     url: '/',
   });
 
-  try {
-    await webpush.sendNotification(subscription, payload);
-    return res.status(200).json({ message: 'Notification sent', sent: 1 });
-  } catch (err: any) {
-    return res.status(200).json({
-      message: 'Send failed',
-      error: err.message,
-      statusCode: err.statusCode,
-    });
+  let sent = 0;
+  const errors: string[] = [];
+
+  for (const sub of subscriptions) {
+    try {
+      await webpush.sendNotification(sub, payload);
+      sent++;
+    } catch (err: any) {
+      errors.push(`${err.statusCode || 'unknown'}: ${err.message?.slice(0, 50)}`);
+    }
   }
+
+  return res.status(200).json({ message: 'Done', sent, total: subscriptions.length, errors });
 }
