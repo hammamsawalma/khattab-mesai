@@ -18,17 +18,15 @@ sw.addEventListener('push', (event) => {
       icon: data.icon || '/icon-192.png',
       badge: '/icon-192.png',
       data: { url: data.url || '/' },
-      vibrate: [200, 100, 200],
       tag: 'mesai-reminder',
-      renotify: true,
-    })
+    } as NotificationOptions)
   );
 });
 
 // Notification click handler
 sw.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = event.notification.data?.url || '/';
+  const url = (event.notification as any).data?.url || '/';
 
   event.waitUntil(
     sw.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
