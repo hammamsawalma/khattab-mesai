@@ -1,7 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { MAX_SUBSCRIPTIONS, isPushEndpoint, isSameOrigin, parseSubscription } from './_push.js';
 
-const PROJECT_ID = process.env.VERCEL_PROJECT_ID || 'prj_0eRF0xu63dQfZYzvSgOO6JZsmptW';
-const TEAM_ID = process.env.VERCEL_TEAM_ID || 'team_rAPt4UHEMqyb8hYceDiJECtg';
+const PROJECT_ID = process.env.VERCEL_PROJECT_ID || '';
+const TEAM_ID = process.env.VERCEL_TEAM_ID || '';
 const API_TOKEN = process.env.VERCEL_API_TOKEN || '';
 
 const baseUrl = `https://api.vercel.com/v9/projects/${PROJECT_ID}/env`;
@@ -11,22 +12,8 @@ const headers = {
   'Content-Type': 'application/json',
 };
 
-async function getExistingSubs(): Promise<{ id: string; subs: any[] } | null> {
-  try {
-    const res = await fetch(`${baseUrl}${teamQuery}`, { headers });
-    const data = await res.json();
-    const existing = data.envs?.find((e: any) => e.key === 'PUSH_SUBSCRIPTIONS');
-    if (existing) {
-      // Decrypt by reading from process.env (only available after deploy)
-      // For new additions, we fetch and rebuild
-      return { id: existing.id, subs: [] };
-    }
-  } catch {}
-  return null;
-}
-
 async function saveSubscriptions(subs: any[]): Promise<boolean> {
-  if (!API_TOKEN) return false;
+  if (!API_TOKEN || !PROJECT_ID) return false;
 
   // Delete existing
   try {
@@ -69,37 +56,35 @@ function parseCurrentSubs(): any[] {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Cache-Control', 'no-store');
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
-
-  if (req.method === 'POST') {
-    const subscription = req.body;
-    if (!subscription?.endpoint) {
-      return res.status(400).json({ error: 'Invalid subscription' });
-    }
-
-    // Get current subscriptions and add new one (avoid duplicates)
-    const current = parseCurrentSubs();
-    const exists = current.some((s: any) => s.endpoint === subscription.endpoint);
-    if (!exists) {
-      current.push(subscription);
-    } else {
-      // Update existing
-      const idx = current.findIndex((s: any) => s.endpoint === subscription.endpoint);
-      current[idx] = subscription;
-    }
-
-    const saved = await saveSubscriptions(current);
-    return res.status(201).json({ message: 'Subscribed', saved, count: current.length });
+  if (req.method !== 'POST' && req.method !== 'DELETE') {
+    res.setHeader('Allow', 'POST, DELETE');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+  if (!isSameOrigin(req.headers.origin, req.headers.host)) {
+    return res.status(403).json({ error: 'Forbidden' });
   }
 
-  if (req.method === 'GET') {
-    const subs = parseCurrentSubs();
-    return res.status(200).json({ subscriptionCount: subs.length });
+  const current = parseCurrentSubs();
+
+  if (req.method === 'DELETE') {
+    const endpoint = req.body?.endpoint;
+    if (!isPushEndpoint(endpoint)) return res.status(400).json({ error: 'Invalid subscription' });
+    const remaining = current.filter((s) => s.endpoint !== endpoint);
+    const saved = remaining.length === current.length || (await saveSubscriptions(remaining));
+    return res.status(200).json({ message: 'Unsubscribed', saved });
   }
 
-  return res.status(405).json({ error: 'Method not allowed' });
+  const subscription = parseSubscription(req.body);
+  if (!subscription) return res.status(400).json({ error: 'Invalid subscription' });
+
+  const next = current.filter((s) => s.endpoint !== subscription.endpoint);
+  if (next.length >= MAX_SUBSCRIPTIONS) {
+    return res.status(409).json({ error: 'Too many subscriptions', saved: false });
+  }
+  next.push(subscription);
+
+  const saved = await saveSubscriptions(next);
+  return res.status(201).json({ message: 'Subscribed', saved });
 }

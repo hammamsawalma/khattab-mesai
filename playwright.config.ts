@@ -9,7 +9,7 @@ export default defineConfig({
     deviceScaleFactor: 2,
   },
   webServer: {
-    command: '/opt/homebrew/Cellar/node/24.4.1/bin/node ./node_modules/.bin/vite --host',
+    command: 'npm run dev',
     port: 5173,
     reuseExistingServer: true,
   },
