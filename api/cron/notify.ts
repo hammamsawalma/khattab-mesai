@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import webpush from 'web-push';
+import { isAuthorizedCron } from '../_push.js';
 
 const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY || '';
 const VAPID_PRIVATE = process.env.VAPID_PRIVATE_KEY || '';
@@ -16,6 +17,10 @@ function parseSubscriptions(): any[] {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (!isAuthorizedCron(req.headers.authorization, process.env.CRON_SECRET)) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
     return res.status(500).json({ error: 'VAPID keys not configured' });
   }
