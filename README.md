@@ -32,6 +32,7 @@ React, TypeScript, Vite, Tailwind CSS, Dexie, Workbox. Hosted on Vercel.
 | Name | Use |
 |---|---|
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Sign push messages |
+| `CRON_SECRET` | Lets only Vercel's scheduler trigger the reminder |
 | `VERCEL_API_TOKEN`, `VERCEL_TEAM_ID` | Save push subscriptions to the project's settings |
 
 `VERCEL_PROJECT_ID` comes from Vercel's system environment variables.

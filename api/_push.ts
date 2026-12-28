@@ -1,4 +1,5 @@
 /** Shared checks for the push endpoints. Files starting with "_" are not deployed as routes. */
+import { timingSafeEqual } from 'node:crypto';
 
 export interface PushSubscriptionRecord {
   endpoint: string;
@@ -55,4 +56,12 @@ export function isSameOrigin(origin: string | undefined, host: string | undefine
   } catch {
     return false;
   }
+}
+
+/** Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`. Without a secret set, everything is refused. */
+export function isAuthorizedCron(header: string | undefined, secret: string | undefined): boolean {
+  if (!header || !secret) return false;
+  const given = Buffer.from(header);
+  const wanted = Buffer.from(`Bearer ${secret}`);
+  return given.length === wanted.length && timingSafeEqual(given, wanted);
 }
